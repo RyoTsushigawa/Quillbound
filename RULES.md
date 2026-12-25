@@ -437,7 +437,7 @@ Home gives DMs one current-campaign card with the current location, finished-sce
 
 DM unlock opens Home. Players see a hero-focused home and retain the existing passphrase gate for DM tools. The desktop sidebar groups session tools separately from hero creation and preparation; on phones the preparation group is collapsible. The existing teal/gold light and dark palettes are retained, with a plain background, system reading font and larger controls. Session checks, party management and import summaries sit below the scene; an enabled security meter stays above it. Save failures remain visible on phones. All saves, backups, sharing reviews and dice rules are unchanged.
 
-With no saved heroes, player Home offers creation, opening a Quillbound hero JSON file and reviewing a character sheet directly. With saved heroes, My heroes becomes the main action. On narrow phones the tools use two columns.
+With no saved heroes, player Home offers creation, opening a Quillbound hero JSON file and reviewing a character sheet directly. With saved heroes, My heroes becomes the main action. On narrow phones the DM tools use two columns; the four player tabs stay in one row and long names wrap.
 
 ## Accessibility
 

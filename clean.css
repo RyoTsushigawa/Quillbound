@@ -44,11 +44,10 @@ body{background-image:none}
 .home-imports .btn,.home-actions .btn{white-space:normal;overflow-wrap:anywhere;min-height:44px}
 @media(max-width:900px){
   .qb-app .tabs .tab{white-space:normal;text-align:center;line-height:1.25;overflow-wrap:anywhere}
-  .shell-utilities .btn{font-size:.8125rem;min-height:44px}
+  .qb-app .shell-utilities .btn{font-size:.8125rem;min-height:44px}
 }
 @media(max-width:480px){
-  .qb-app .top .tabs,.qb-app .nav-prep-items{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .qb-app .top[data-role="player"] #nav-preparation{display:contents}
-  .qb-app .top[data-role="player"] .nav-prep-items{display:contents}
+  .qb-app .top:not([data-role="player"]) :is(.tabs,.nav-prep-items){grid-template-columns:repeat(2,minmax(0,1fr))}
   .home-imports .btn{width:100%;padding-inline:8px}
 }
+@media(max-width:360px){.qb-app .tabs .tab{padding-inline:2px}}
