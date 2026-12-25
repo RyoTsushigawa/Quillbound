@@ -12,7 +12,7 @@
   const pick = s => Object.fromEntries(campaignKeys(s).map(k => [k, clone(s[k])]));
   // An empty table: the same shape as a fresh save, with nothing in it.
   const blank = () => ({ party: [], beats: [], hooks: [], npcs: [], bestiary: [], maps: [], items: [], encounters: [], tables: [], adventures: [],
-    draft: { name: '', where: '', goal: '', foes: [], pick: '', n: 1 }, combat: null });
+    draft: { name: '', where: '', goal: '', foes: [], foe: '', n: 1 }, combat: null });
 
   // The first time: whatever is in the save becomes the first campaign.
   function ensure(s, name) {

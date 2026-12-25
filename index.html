@@ -232,7 +232,7 @@ dialog.dialog img.preview{width:100%;height:auto;border-radius:4px;background:va
 }
 </style>
 <link rel="stylesheet" href="campaign-ui.css?v=20261103-clean1">
-<link rel="stylesheet" href="clean.css?v=20261103-combat1">
+<link rel="stylesheet" href="clean.css?v=20261225-own1">
 <body class="qb-app">
 <a class="skip-link" href="#view">Skip to content</a>
 <header class="top">
@@ -285,7 +285,7 @@ dialog.dialog img.preview{width:100%;height:auto;border-radius:4px;background:va
 <script src="src/app/player-hp.js" data-ui></script>
 <script src="src/app/homebrew.js"></script>
 <script src="src/app/sheet-export.js?v=20261101-profs1"></script>
-<script src="src/app/campaigns.js?v=20261103-adventures2" data-ui></script>
+<script src="src/app/campaigns.js?v=20261225-own1" data-ui></script>
 <script src="src/app/hero-import.js" data-ui></script>
 <script src="src/app/table-homebrew.js"></script>
 <script src="src/app/combat-rules.js"></script>
@@ -301,15 +301,16 @@ dialog.dialog img.preview{width:100%;height:auto;border-radius:4px;background:va
 <script src="src/ui/character-extras.js?v=20261102-details1"></script>
 <script src="src/ui/creator.js?v=20261102-combat-glossary12"></script>
 <script src="src/ui/homebrew.js"></script>
-<script src="src/ui/campaign-home.js?v=20261102-home-steps1"></script>
-<script src="src/ui/campaigns.js?v=20261103-clean2"></script>
+<script src="src/ui/campaign-home.js?v=20261225-own1"></script>
+<script src="src/ui/campaigns.js?v=20261225-own1"></script>
 <script src="src/ui/adventure-heroes.js?v=20261103-levelup1"></script>
 <script src="src/ui/player-dice.js?v=20261101-sync1"></script>
 <script src="src/ui/player-hp.js?v=20261102-heroes1"></script>
 <script src="src/ui/hero-import.js"></script>
 <script src="src/ui/combat-objectives.js"></script>
 <script src="src/ui/scene-maps.js?v=20261103-handouts1"></script>
-<script src="src/ui/session-overview.js?v=20261103-clean1"></script>
+<script src="src/ui/session-overview.js?v=20261225-own1"></script>
+<script src="src/ui/own-adventure.js?v=20261225-own1"></script>
 <script src="src/ui/security-alert.js"></script>
 <script src="src/ui/package-import.js?v=20261102-rooms1"></script>
 <script src="src/ui/drive.js?v=20261102-adventures1"></script>
@@ -574,7 +575,7 @@ function fresh(){
     creator:{step:0,cls:null,anc:null,name:'',left:'',want:'',fear:'',abil:null,swap:null},
     importer:{phase:'library',lib:null,pi:null,result:null,view:'story',status:'',busy:false,versions:{}},
     tables:[],
-    draft:{name:'',where:'',goal:'',foes:[],pick:'',n:1},
+    draft:{name:'',where:'',goal:'',foes:[],foe:'',n:1},
     combat:null};
   sendToDesk(s,parseAdventure(SAMPLE_TEXT));
   s.beats[0].status='done'; s.beats[1].status='active';
@@ -797,7 +798,7 @@ function vDesk(){
   if(!overviewLegacy) return sessionOverview(vDesk);
   const dangling=S.hooks.filter(h=>h.status==='dangling').length, active=S.beats.find(b=>b.status==='active');
   const beats=S.beats.map(b=>`<div class="beat ${b.status}"><button class="dot" data-act="beat" data-id="${b.id}" aria-label="Mark ${esc(b.title)}: now ${b.status}" title="Click: upcoming → active → done"></button>
-    <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h4>${esc(b.title)} <span class="chip">${{upcoming:'Next',active:'Current',done:'Finished'}[b.status]}</span></h4>${eye('beats',b)}</div>${sceneMapControls(b)}${b.readAloud&&b.readAloud.length?`<div style="grid-column:2"><button class="btn sm" data-act="spot-text" data-id="${b.id}">Read-aloud text on player screen</button></div>`:''}<p>${esc(b.summary)}</p>${b.question?`<p><b>Question:</b> ${esc(b.question)}</p>`:''}${b.transition&&b.status==='active'?`<p><b>Next:</b> ${esc(b.transition)}</p>`:''}${b.branches&&b.branches.length?`<div class="branches">${b.branches.map(x=>`<span>↳ ${esc(x)}</span>`).join('')}</div>`:''}</div>`).join('')||'<div class="empty">Import an adventure to fill the story.</div>';
+    <div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h4>${esc(b.title)} <span class="chip">${{upcoming:'Next',active:'Current',done:'Finished'}[b.status]}</span></h4>${eye('beats',b)}</div>${sceneMapControls(b)}${b.readAloud&&b.readAloud.length?`<div style="grid-column:2"><button class="btn sm" data-act="spot-text" data-id="${b.id}">Read-aloud text on player screen</button></div>`:''}<p>${esc(b.summary)}</p>${b.question?`<p><b>Question:</b> ${esc(b.question)}</p>`:''}${b.transition&&b.status==='active'?`<p><b>Next:</b> ${esc(b.transition)}</p>`:''}${b.branches&&b.branches.length?`<div class="branches">${b.branches.map(x=>`<span>↳ ${esc(x)}</span>`).join('')}</div>`:''}</div>`).join('')||'<div class="empty">Write a scene or import an adventure to fill the story.</div>';
   const st={dangling:'warn',taken:'acc',ignored:'bad',resolved:'ok'};
   const hooks=S.hooks.map(h=>`<div class="hook"><div class="row" style="justify-content:space-between;flex-wrap:nowrap;align-items:flex-start"><div>${esc(h.text)}</div>${eye('hooks',h)}</div>
     <div class="row" style="justify-content:space-between"><div class="row">
@@ -806,7 +807,7 @@ function vDesk(){
       ${h.status==='dangling'||h.status==='ignored'?`<button class="clock ${h.clock>=4?'full':''}" data-act="hook-clock" data-id="${h.id}" title="Pressure: tick when the party ignores it">${[0,1,2,3].map(i=>`<i class="${i<h.clock?'on':''}"></i>`).join('')}<span class="small" style="margin-left:5px;color:var(--${h.clock>=4?'bad':'muted'})">${h.clock>=4?'The world acts':'pressure'}</span></button>`:''}
     </div></div>`).join('')||'<div class="empty">No leads yet.</div>';
   const npcs=S.npcs.map(n=>`<div class="npc"><div class="row" style="flex-wrap:nowrap;align-items:flex-start"><button class="nm" data-act="npc" data-id="${n.id}" aria-expanded="${!!n.open}"><span><b>${esc(n.name)}</b> <span class="muted small">${esc(n.role)}</span></span><span class="muted">${n.open?'−':'+'}</span></button>${eye('npcs',n)}</div>
-    ${n.open?`<dl class="rp">${n.line?`<div><dt>Says</dt><dd class="quote">“${esc(n.line)}”</dd></div>`:''}${n.look?`<div><dt>Looks</dt><dd>${esc(n.look)}</dd></div>`:''}${n.knows?`<div><dt>Knows</dt><dd>${esc(n.knows)}</dd></div>`:''}${n.wants?`<div><dt>Wants</dt><dd>${esc(n.wants)}</dd></div>`:''}${n.fears?`<div><dt>Fears</dt><dd>${esc(n.fears)}</dd></div>`:''}${n.secret?`<div><dt>Secret</dt><dd>${esc(n.secret)}</dd></div>`:''}<div><dt>Voice</dt><dd>${esc(n.voice)}</dd></div><div><dt>Gesture</dt><dd>${esc(n.manner)}</dd></div><div><dt>Pressed</dt><dd>${esc(n.pressed)}</dd></div></dl>`:''}</div>`).join('')||'<div class="empty">No people yet.</div>';
+    ${n.open?`<dl class="rp">${n.line?`<div><dt>Says</dt><dd class="quote">“${esc(n.line)}”</dd></div>`:''}${n.look?`<div><dt>Looks</dt><dd>${esc(n.look)}</dd></div>`:''}${n.knows?`<div><dt>Knows</dt><dd>${esc(n.knows)}</dd></div>`:''}${n.wants?`<div><dt>Wants</dt><dd>${esc(n.wants)}</dd></div>`:''}${n.fears?`<div><dt>Fears</dt><dd>${esc(n.fears)}</dd></div>`:''}${n.secret?`<div><dt>Secret</dt><dd>${esc(n.secret)}</dd></div>`:''}${n.voice?`<div><dt>Voice</dt><dd>${esc(n.voice)}</dd></div>`:''}${n.manner?`<div><dt>Gesture</dt><dd>${esc(n.manner)}</dd></div>`:''}${n.pressed?`<div><dt>Pressed</dt><dd>${esc(n.pressed)}</dd></div>`:''}</dl>`:''}</div>`).join('')||'<div class="empty">No people yet.</div>';
   const encs=S.encounters.map(e=>`<div class="enc"><div class="row" style="justify-content:space-between"><b>${esc(e.name)}</b><span class="small muted">${esc(e.where)}</span></div>
     <div class="small"><span class="muted">Their goal:</span> ${esc(e.goal)}</div>
     <div class="pickrow">${e.foes.map(f=>{const b=S.bestiary.find(x=>x.id===f.ref);return b?`<span class="chip">${f.n}× ${esc(b.name)} · ${b.tier}</span>`:'';}).join('')}</div>
@@ -814,10 +815,10 @@ function vDesk(){
   const D=S.draft;
   const builder=`<div class="builder"><h4>Prepare a fight</h4>
     <div class="g"><label class="f" for="en-name">Name<input id="en-name" data-bind="draft.name" value="${esc(D.name)}" placeholder="Showdown on the pier"></label>
-    <label class="f" for="en-where">Where<input id="en-where" data-bind="draft.where" list="areas" value="${esc(D.where)}" placeholder="Pick a map area or type one"></label></div>
-    <datalist id="areas">${S.maps.flatMap(m=>m.areas.map(a=>`<option value="${esc(a.key+'. '+a.name)}">`)).join('')}</datalist>
+    <label class="f" for="en-where">Where<input id="en-where" data-bind="draft.where" list="areas" value="${esc(D.where)}" placeholder="Pick a scene or type a place"></label></div>
+    <datalist id="areas">${S.beats.filter(b=>!overviewReference(b)).map(b=>`<option value="${esc(b.title)}">`).join('')}${S.maps.flatMap(m=>m.areas.map(a=>`<option value="${esc(a.key+'. '+a.name)}">`)).join('')}</datalist>
     <label class="f" for="en-goal">What do the enemies want? (not just "kill the party")<input id="en-goal" data-bind="draft.goal" value="${esc(D.goal)}" placeholder="Escape with the ledger"></label>
-    <div class="foe-add"><label class="f" for="en-pick">Add enemies<select id="en-pick" data-bind="draft.pick">${S.bestiary.map(b=>`<option value="${b.id}" ${D.pick===b.id?'selected':''}>${esc(b.name)} (${b.tier})</option>`).join('')}</select></label>
+    <div class="foe-add"><label class="f" for="en-pick">Add enemies<input id="en-pick" data-bind="draft.foe" list="foes" value="${esc(D.foe||'')}" placeholder="Type a name, such as Goblin" autocomplete="off"></label><datalist id="foes">${ownFoeOptions()}</datalist>
       <label class="f" for="en-n">How many<input id="en-n" type="number" min="1" max="12" data-bind="draft.n" value="${D.n}"></label><button class="btn" data-act="enc-addfoe">Add enemies</button></div>
     ${D.foes.length?`<div class="pickrow">${D.foes.map((f,i)=>{const b=S.bestiary.find(x=>x.id===f.ref);return `<button class="chip" data-act="enc-rmfoe" data-i="${i}" title="Remove">${f.n}× ${esc(b?b.name:'?')} ✕</button>`;}).join('')}</div>`:''}
     <div><button class="btn primary" data-act="enc-save" ${D.foes.length&&D.name.trim()?'':'disabled'}>Save fight</button><p class="small muted" style="margin-top:8px">Give the fight a name and add at least one enemy. Save it, then choose Start this fight above.</p></div></div>`;
@@ -912,9 +913,9 @@ const ACT={
   'hook-clock':d=>{const h=S.hooks.find(x=>x.id===d.id); h.clock=(h.clock+1)%5;},
   'hook-add':()=>{const i=$('#hook-new'); const v=i.value.trim(); if(!v) return; S.hooks.unshift({id:uid('h'),text:v,status:'dangling',clock:0,source:'DM'});},
   npc:d=>{const n=S.npcs.find(x=>x.id===d.id); n.open=!n.open;},
-  'enc-addfoe':()=>{const D=S.draft; const ref=D.pick||(S.bestiary[0]&&S.bestiary[0].id); if(!ref) return; const n=Math.max(1,Math.min(12,parseInt(D.n)||1)); const ex=D.foes.find(f=>f.ref===ref); if(ex) ex.n+=n; else D.foes.push({ref,n});},
+  'enc-addfoe':()=>{const D=S.draft; const ref=ownFoe(D.foe||'')?.id; if(!ref) return toast('Type the name of an enemy first.'); D.foe=''; const n=Math.max(1,Math.min(12,parseInt(D.n)||1)); const ex=D.foes.find(f=>f.ref===ref); if(ex) ex.n+=n; else D.foes.push({ref,n}); D.n=1;},
   'enc-rmfoe':d=>{S.draft.foes.splice(+d.i,1);},
-  'enc-save':()=>{const D=S.draft; S.encounters.push({id:uid('e'),name:D.name.trim(),where:D.where.trim()||'Somewhere',goal:D.goal.trim()||'Defend their ground',foes:D.foes}); S.draft={name:'',where:'',goal:'',foes:[],pick:D.pick,n:1}; toast('Fight saved');},
+  'enc-save':()=>{const D=S.draft; S.encounters.push({id:uid('e'),name:D.name.trim(),where:D.where.trim()||'Somewhere',goal:D.goal.trim()||'Defend their ground',foes:D.foes}); S.draft={name:'',where:'',goal:'',foes:[],foe:'',n:1}; toast('Fight saved');},
   'enc-del':d=>{S.encounters=S.encounters.filter(e=>e.id!==d.id);},
   'enc-run':d=>{S.combat=startCombat(S,S.encounters.find(e=>e.id===d.id)); S.tab='combat'; window.scrollTo(0,0);},
   'c-end':()=>{const C=S.combat, leads=[];
@@ -1353,13 +1354,13 @@ async function playerMap(path) {
     };
   }catch(error){toast(error.message);}
 }
-Object.assign(ACT,{'player-hp':d=>playerHpDialog(d.id),'player-dice':d=>playerDiceDialog(d.id),'player-setup':playerSetup,'player-edit':d=>playerEdit(d.kind,d.id),'spot-text':d=>playerReadAloud(d.id),'lib-show':d=>playerMap(d.path),'scene-map':d=>sceneMapDialog(d.id),'scene-map-show':d=>sceneMapShow(d.id),'drive-open':driveDialog,...sessionOverviewActions(),...securityActions(),...adventureHeroActions(),...characterExtrasActions(),...customItemActions(),...sharedHeroActions(),...inviteActions(),...liveActions()});
+Object.assign(ACT,{'player-hp':d=>playerHpDialog(d.id),'player-dice':d=>playerDiceDialog(d.id),'player-setup':playerSetup,'player-edit':d=>playerEdit(d.kind,d.id),'spot-text':d=>playerReadAloud(d.id),'lib-show':d=>playerMap(d.path),'scene-map':d=>sceneMapDialog(d.id),'scene-map-show':d=>sceneMapShow(d.id),'drive-open':driveDialog,...sessionOverviewActions(),...ownAdventureActions(),...securityActions(),...adventureHeroActions(),...characterExtrasActions(),...customItemActions(),...sharedHeroActions(),...inviteActions(),...liveActions()});
 window.addEventListener('pagehide',()=>playerChannel?.channel.close());
 
 /* ---------- clarity integration ---------- */
 /* First-use guidance. Keep explanations beside the task they support. */
 const SCREEN_HELP={
-  home:{title:'Return to your table',steps:['DMs: Continue session opens your current location. Resume fight returns to a running encounter.','Empty campaigns: import an adventure or restore a campaign file. More tools & other campaigns opens another saved table.','Players: create a hero, or open My heroes to use a saved character. DM tools require your device’s DM passphrase.'],terms:[['DM','The person running the game.'],['Party','The group of player characters.']]},
+  home:{title:'Return to your table',steps:['DMs: Continue session opens your current location. Resume fight returns to a running encounter.','Empty campaigns: write your first scene, import an adventure or restore a campaign file. More tools & other campaigns opens another saved table.','Players: create a hero, or open My heroes to use a saved character. DM tools require your device’s DM passphrase.'],terms:[['DM','The person running the game.'],['Party','The group of player characters.']]},
   create:{title:'Make your first hero',steps:['Choose a hero type, then an ancestry. Both are explained in the cards.','Enter a name. The story questions are optional; suggestions can fill them in.','Keep the recommended abilities unless you want to change them. On the final page, choose Add to party.'],terms:[['Class','Your hero’s role and main abilities, such as fighter or wizard.'],['Ancestry','Your hero’s people, such as human, elf or dwarf.'],['Proficiency','A bonus for something your character is trained to do. The Combat tab adds it automatically.']]},
   import:{title:'Turn an adventure into DM notes',steps:['Choose a folder or files. PDFs and ZIPs can stay together; copies and versions will be grouped.','Open an adventure and choose Read this adventure. A big book may take a little time.','Review the results. Tick what you want to keep, then add the selected entries to the DM desk. Nothing is revealed to players by importing it.'],terms:[['Version','Another edition or presentation of the same book or map, such as print-friendly or player-facing.'],['Read all adventures','Reads all books in the current library so you can connect them in the campaign planner.'],['Scanned PDF','A PDF made from pictures of pages. This reader needs selectable text.']]},
   desk:{title:'Run the session from your notes',steps:['Click a location to enter it and show its linked player map. Use Preview to read ahead.','Read the opening, core guidance and character clues directly. Relevant NPC dialogue, motives and reactions are already visible.','Finish & continue moves to the next unfinished scene in the notes. Other routes remain available on the left. Extra rules and preparation tools stay below. Use Reveal… to share a reviewed card.'],terms:[['Scene','A part of the adventure, such as arriving in town or exploring a tower.'],['Lead','A clue, rumour or request the party could follow.'],['Pressure','A reminder that ignoring a lead may let the world change. It does not automatically damage anyone.']]},
