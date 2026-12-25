@@ -36,3 +36,19 @@ body{background-image:none}
 .lt-physical .lt-table{margin-bottom:10px}.lt-physical .btn.ghost{margin-top:4px}
 .lt-roll-controls{margin-top:2px}
 .lt-compose details>summary,.lt-more>summary{font-weight:500;color:var(--muted)}
+
+/* Player Home and narrow toolbars. */
+#player-start{margin-top:0;margin-bottom:10px}
+.home-imports{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+.home-imports .row{margin-block:12px 8px;gap:10px}
+.home-imports .btn,.home-actions .btn{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+@media(max-width:900px){
+  .qb-app .tabs .tab{white-space:normal;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+  .shell-utilities .btn{font-size:.8125rem;min-height:44px}
+}
+@media(max-width:480px){
+  .qb-app .top .tabs,.qb-app .nav-prep-items{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qb-app .top[data-role="player"] #nav-preparation{display:contents}
+  .qb-app .top[data-role="player"] .nav-prep-items{display:contents}
+  .home-imports .btn{width:100%;padding-inline:8px}
+}

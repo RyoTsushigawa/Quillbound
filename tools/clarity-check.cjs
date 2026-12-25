@@ -52,3 +52,22 @@ vm.runInContext("S.role='player';S.tab='home';ACT['home-switch']({id:'not-a-camp
 console.log('PASS: campaign home resumes the current scene without movement, skips references, escapes names, protects pending rolls, and offers empty-campaign and player entry points.');
 
 vm.runInContext("S.role='dm';S.tab='home';S.deskView='campaign';ACT.tab({v:'desk'});",ctx);assert.equal(vm.runInContext('S.deskView',ctx),'session','Session navigation opens the session even after adventure planning');
+
+const playerStart = vm.runInContext(`(() => {
+  const previous = S.myHeroes;
+  try {
+    return [[], [{}], [{}, {}]].map(list => {
+      S.myHeroes = list;
+      return playerWelcome();
+    });
+  } finally { S.myHeroes = previous; }
+})()`, ctx);
+assert.match(playerStart[0], /class="btn primary" data-act="tab" data-v="create"/);
+assert.match(playerStart[0], /id="cm-my-file"/);
+assert.match(playerStart[0], /data-act="hi-open" data-v="mine"/);
+assert.match(playerStart[1], />1 saved hero</);
+assert.match(playerStart[2], />2 saved heroes</);
+for (const home of playerStart.slice(1)) {
+  assert.match(home, /class="btn primary" data-act="tab" data-v="heroes"/);
+  assert(!home.includes('cm-my-file'));
+}
