@@ -36,3 +36,7 @@ body{background-image:none}
 .lt-physical .lt-table{margin-bottom:10px}.lt-physical .btn.ghost{margin-top:4px}
 .lt-roll-controls{margin-top:2px}
 .lt-compose details>summary,.lt-more>summary{font-weight:500;color:var(--muted)}
+
+/* Writing an adventure by hand. */
+.own-error{color:var(--bad);font-weight:600}.own-error:empty{display:none}
+@media(max-width:480px){.foe-add{grid-template-columns:auto minmax(0,1fr)}.foe-add>label:first-child{grid-column:1/-1}}

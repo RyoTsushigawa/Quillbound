@@ -272,6 +272,12 @@ What players never see: secrets, motives and roleplay notes from People, story b
 
 Revealed cards and sharing settings are saved with the DM page. A manually shown map or read-aloud text lives only in memory and clears when the DM page reloads. Reloading the player tab asks the DM page for the current state; if the DM page is closed, the player tab keeps the last state and says it is waiting.
 
+### Writing an adventure by hand
+
+No book is needed. **Write your first scene** (Home and an empty Session) and **New scene** add a scene with a name and private notes; a paragraph starting with `>` is shown as text to read aloud and a line starting with `#` becomes a heading. The first scene becomes the players' location, later ones never move them. **New person** adds an NPC; only the name is required. **Edit** changes or deletes a scene or person, imported ones included, and keeps details the form does not show. Scene names must be unique, because fights and handouts find their scene by name; renaming a scene takes them along.
+
+**Prepare a fight here** opens the fight form for that scene. Enemies are typed by name, with suggestions from this adventure and the standard monsters of SRD 5.1. Any other name becomes the DM's own enemy, and combat asks for its numbers. Screens: `src/ui/own-adventure.js`; checked by `tools/own-adventure-check.cjs`.
+
 ### DM session overview
 
 Open briefing, map-control and security-guidance folds stay open while adjusting alert or switching NPCs in the same room; they reset on location/campaign changes. The repeated introductory banner is removed from session view; contextual Help remains available. Missing maps offer **Load map library** directly, and loading status is announced accessibly. Narrow layouts provide **NPC helper** and **Back to scene** shortcuts. NPC tabs follow a single keyboard tab stop with arrow/Home/End selection, and controls have consistent focus outlines and practical target sizes.
@@ -316,6 +322,7 @@ node tools/library-check.cjs
 node tools/hp-check.cjs
 node tools/hero-check.cjs
 node tools/homebrew-check.cjs
+node tools/own-adventure-check.cjs
 ```
 
 The equipment data corrects one error in its source: Parchment costs 1 SP a sheet (the source says 3 GP). Ammunition is priced per bundle (20 arrows for 1 GP).
@@ -433,7 +440,7 @@ Custom items use compact rows with Edit, weapon Equip/Unequip and Attune/Unattun
 
 ## Campaign-first interface
 
-Home gives DMs one current-campaign card with the current location, finished-scene progress and party counts. Continue session opens the current player location, clearing any read-ahead preview without moving players or revealing notes; if no location is active it opens the next unfinished playable scene. A running fight has a Resume fight shortcut. Empty campaigns offer Import adventure and Restore campaign / ZIP. Other saved campaigns can be opened directly into their session; a pending combat roll still blocks switching. Example party data is labelled.
+Home gives DMs one current-campaign card with the current location, finished-scene progress and party counts. Continue session opens the current player location, clearing any read-ahead preview without moving players or revealing notes; if no location is active it opens the next unfinished playable scene. A running fight has a Resume fight shortcut. Empty campaigns offer Write your first scene, Import adventure and Restore campaign / ZIP. Other saved campaigns can be opened directly into their session; a pending combat roll still blocks switching. Example party data is labelled.
 
 DM unlock opens Home. Players see a hero-focused home and retain the existing passphrase gate for DM tools. The desktop sidebar groups session tools separately from hero creation and preparation; on phones the preparation group is collapsible. The existing teal/gold light and dark palettes are retained, with a plain background, system reading font and larger controls. Session checks, party management and import summaries sit below the scene; an enabled security meter stays above it. Save failures remain visible on phones. All saves, backups, sharing reviews and dice rules are unchanged.
 
